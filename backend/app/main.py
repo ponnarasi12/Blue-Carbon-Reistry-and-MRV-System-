@@ -3,11 +3,13 @@
 from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 
+from app import models  # noqa: F401 - ensures all ORM tables register on Base.metadata
 from app.config import get_settings
 from app.database import Base, check_database_connection, engine, get_db
+from app.routers import auth
 
 settings = get_settings()
 
@@ -37,6 +39,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth.router)
+
 
 @app.get("/")
 def read_root():
@@ -52,10 +56,11 @@ def read_root():
 
 @app.get("/api/health")
 def health_check(db: Session = Depends(get_db)):
-    """Verify API availability and live SQLite database connectivity."""
+    """Verify API availability, live SQLite connectivity, and created tables."""
     try:
         db.execute(text("SELECT 1"))
         db_ok = check_database_connection()
+        tables = sorted(inspect(engine).get_table_names())
     except Exception as exc:
         raise HTTPException(
             status_code=503,
@@ -68,4 +73,5 @@ def health_check(db: Session = Depends(get_db)):
         "version": settings.app_version,
         "database": "connected" if db_ok else "disconnected",
         "database_engine": "sqlite" if settings.database_url.startswith("sqlite") else "sql",
+        "tables": tables,
     }

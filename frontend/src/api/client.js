@@ -1,33 +1,112 @@
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "") || "http://127.0.0.1:8000";
 
+const TOKEN_STORAGE_KEY = "blue_carbon_mrv_token";
+
+export function getStoredToken() {
+  return localStorage.getItem(TOKEN_STORAGE_KEY);
+}
+
+export function setStoredToken(token) {
+  if (token) {
+    localStorage.setItem(TOKEN_STORAGE_KEY, token);
+  } else {
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+  }
+}
+
+async function apiRequest(path, { method = "GET", body, token } = {}) {
+  const headers = { Accept: "application/json" };
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+  const authToken = token ?? getStoredToken();
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+
+  if (!response.ok) {
+    let message = `Request failed (HTTP ${response.status})`;
+    if (typeof payload?.detail === "string") {
+      message = payload.detail;
+    } else if (Array.isArray(payload?.detail) && payload.detail.length > 0) {
+      message = payload.detail
+        .map((item) => item?.msg || JSON.stringify(item))
+        .join("; ");
+    }
+    const err = new Error(message);
+    err.status = response.status;
+    throw err;
+  }
+
+  return payload;
+}
+
 /**
  * Fetch live backend and SQLite health metadata from FastAPI.
  * @returns {Promise<{data: object, latencyMs: number}>}
  */
 export async function fetchBackendHealth() {
   const startedAt = performance.now();
-  const response = await fetch(`${API_BASE_URL}/api/health`, {
-    method: "GET",
-    headers: { Accept: "application/json" },
-  });
-
-  if (!response.ok) {
-    let detail = `HTTP ${response.status}`;
-    try {
-      const errBody = await response.json();
-      if (errBody?.detail) {
-        detail = errBody.detail;
-      }
-    } catch {
-      // Ignore JSON parsing failure on non-JSON error responses.
-    }
-    throw new Error(detail);
-  }
-
-  const data = await response.json();
+  const data = await apiRequest("/api/health", { token: "" });
   const latencyMs = Math.round(performance.now() - startedAt);
   return { data, latencyMs };
+}
+
+export function fetchRoles() {
+  return apiRequest("/api/auth/roles", { token: "" });
+}
+
+export function fetchBootstrapStatus() {
+  return apiRequest("/api/auth/bootstrap-status", { token: "" });
+}
+
+export function registerAccount(payload) {
+  return apiRequest("/api/auth/register", {
+    method: "POST",
+    body: payload,
+    token: "",
+  });
+}
+
+export function loginAccount(payload) {
+  return apiRequest("/api/auth/login", {
+    method: "POST",
+    body: payload,
+    token: "",
+  });
+}
+
+export function fetchCurrentUser() {
+  return apiRequest("/api/auth/me");
+}
+
+export function fetchUsers() {
+  return apiRequest("/api/auth/users");
+}
+
+export function updateUserAdmin(userId, payload) {
+  return apiRequest(`/api/auth/users/${userId}`, {
+    method: "PATCH",
+    body: payload,
+  });
+}
+
+export function fetchAuditLogs(limit = 30) {
+  return apiRequest(`/api/audit-logs?limit=${limit}`);
 }
 
 export { API_BASE_URL };
