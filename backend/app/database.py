@@ -1,0 +1,40 @@
+"""SQLAlchemy database engine, session factory, and base model setup."""
+
+from collections.abc import Generator
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+
+from app.config import get_settings
+
+settings = get_settings()
+
+# SQLite requires check_same_thread=False when accessed across FastAPI threads.
+connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
+
+engine = create_engine(
+    settings.database_url,
+    connect_args=connect_args,
+    echo=False,
+)
+
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+
+class Base(DeclarativeBase):
+    """Base class for all SQLAlchemy ORM models."""
+
+
+def get_db() -> Generator[Session, None, None]:
+    """Yield a database session per request and close it reliably afterwards."""
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def check_database_connection() -> bool:
+    """Execute a lightweight query to verify database connectivity."""
+    with engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
+    return True
