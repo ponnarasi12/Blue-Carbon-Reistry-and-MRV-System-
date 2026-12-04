@@ -1,0 +1,49 @@
+# Environment variables and secrets (NEVER commit real secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python & FastAPI backend
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Local databases and uploaded evidence files
+*.db
+*.sqlite
+*.sqlite3
+backend/uploads/
+uploads/
+
+# Node.js, Vite & Hardhat
+node_modules/
+dist/
+dist-ssr/
+build/
+.vite/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Hardhat / Solidity build artifacts
+blockchain/cache/
+blockchain/artifacts/
+blockchain/typechain-types/
+coverage/
+coverage.json
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.log
