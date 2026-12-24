@@ -109,4 +109,41 @@ export function fetchAuditLogs(limit = 30) {
   return apiRequest(`/api/audit-logs?limit=${limit}`);
 }
 
+export function fetchProjectOwners() {
+  return apiRequest("/api/projects/owners");
+}
+
+export function fetchProjects({ search = "", ecosystem_type = "", status = "" } = {}) {
+  const params = new URLSearchParams();
+  if (search.trim()) params.set("search", search.trim());
+  if (ecosystem_type) params.set("ecosystem_type", ecosystem_type);
+  if (status) params.set("status", status);
+  const qs = params.toString();
+  return apiRequest(`/api/projects${qs ? `?${qs}` : ""}`);
+}
+
+export function fetchProjectById(projectId) {
+  return apiRequest(`/api/projects/${projectId}`);
+}
+
+export function createProject(payload) {
+  return apiRequest("/api/projects", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function updateProject(projectId, payload) {
+  return apiRequest(`/api/projects/${projectId}`, {
+    method: "PUT",
+    body: payload,
+  });
+}
+
+export function deleteProject(projectId) {
+  return apiRequest(`/api/projects/${projectId}`, {
+    method: "DELETE",
+  });
+}
+
 export { API_BASE_URL };

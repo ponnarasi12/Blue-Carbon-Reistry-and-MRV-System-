@@ -1,7 +1,7 @@
 """SQLAlchemy database engine, session factory, and base model setup."""
 
 from collections.abc import Generator
-from sqlalchemy import create_engine, event, text
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import get_settings
@@ -48,3 +48,13 @@ def check_database_connection() -> bool:
     with engine.connect() as connection:
         connection.execute(text("SELECT 1"))
     return True
+
+
+def ensure_schema_updates() -> None:
+    """Apply lightweight additive column migrations for existing SQLite databases."""
+    inspector = inspect(engine)
+    if "projects" in inspector.get_table_names():
+        columns = {col["name"] for col in inspector.get_columns("projects")}
+        if "description" not in columns:
+            with engine.begin() as connection:
+                connection.execute(text("ALTER TABLE projects ADD COLUMN description TEXT"))

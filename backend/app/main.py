@@ -8,16 +8,23 @@ from sqlalchemy.orm import Session
 
 from app import models  # noqa: F401 - ensures all ORM tables register on Base.metadata
 from app.config import get_settings
-from app.database import Base, check_database_connection, engine, get_db
-from app.routers import auth
+from app.database import (
+    Base,
+    check_database_connection,
+    engine,
+    ensure_schema_updates,
+    get_db,
+)
+from app.routers import auth, projects
 
 settings = get_settings()
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Initialize database tables on startup."""
+    """Initialize database tables and apply additive column updates on startup."""
     Base.metadata.create_all(bind=engine)
+    ensure_schema_updates()
     yield
 
 
@@ -40,6 +47,7 @@ app.add_middleware(
 )
 
 app.include_router(auth.router)
+app.include_router(projects.router)
 
 
 @app.get("/")

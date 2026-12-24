@@ -135,7 +135,7 @@ function App() {
 
           <div className="stage-pill">
             <ShieldCheck size={16} />
-            <span>Stage 2: Auth &amp; RBAC Ready</span>
+            <span>Stage 3: Project Registry Ready</span>
           </div>
         </div>
       </header>

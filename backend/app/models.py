@@ -54,6 +54,16 @@ class EcosystemType(str, PyEnum):
     SALT_MARSH = "Salt Marsh"
 
 
+class ProjectStatus(str, PyEnum):
+    """Lifecycle status values for registered blue carbon projects."""
+
+    REGISTERED = "Registered"
+    ACTIVE = "Active"
+    UNDER_MONITORING = "Under Monitoring"
+    SUSPENDED = "Suspended"
+    COMPLETED = "Completed"
+
+
 class User(Base):
     """USER table storing registered accounts and their RBAC roles."""
 
@@ -94,6 +104,7 @@ class Project(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     project_code: Mapped[str] = mapped_column(String(40), unique=True, index=True, nullable=False)
     name: Mapped[str] = mapped_column(String(180), nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
     ecosystem_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     location: Mapped[str] = mapped_column(String(200), nullable=False)
     latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
