@@ -64,6 +64,14 @@ class ProjectStatus(str, PyEnum):
     COMPLETED = "Completed"
 
 
+class MRVStatus(str, PyEnum):
+    """Lifecycle status values for MRV monitoring submissions."""
+
+    PENDING_VERIFICATION = "Pending Verification"
+    VERIFIED = "Verified"
+    REJECTED = "Rejected"
+
+
 class User(Base):
     """USER table storing registered accounts and their RBAC roles."""
 
@@ -138,7 +146,9 @@ class MRVRecord(Base):
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     evidence_filename: Mapped[str | None] = mapped_column(String(255), nullable=True)
     evidence_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    evidence_size_bytes: Mapped[int | None] = mapped_column(Integer, nullable=True)
     evidence_sha256: Mapped[str] = mapped_column(String(66), nullable=False)
+    record_hash: Mapped[str | None] = mapped_column(String(66), nullable=True)
     record_status: Mapped[str] = mapped_column(String(32), default="Pending Verification", nullable=False, index=True)
     blockchain_tx_hash: Mapped[str | None] = mapped_column(String(66), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)

@@ -187,3 +187,61 @@ class ProjectResponse(BaseModel):
     record_hash: str | None
     blockchain_tx_hash: str | None
     created_at: datetime
+
+
+class MRVRecordUpdateRequest(BaseModel):
+    """Payload to update a pending MRV monitoring record's measurements."""
+
+    measurement_date: date | None = None
+    biomass_tonnes: float | None = Field(default=None, ge=0, le=10_000_000)
+    soil_carbon_tonnes: float | None = Field(default=None, ge=0, le=10_000_000)
+    estimated_co2e_tonnes: float | None = Field(default=None, gt=0, le=50_000_000)
+    water_salinity_ppt: float | None = Field(default=None, ge=0, le=100)
+    notes: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("notes")
+    @classmethod
+    def clean_notes(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
+
+
+class MRVRecordResponse(BaseModel):
+    """MRV monitoring record details returned by the API."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    project_id: int
+    project_code: str
+    project_name: str
+    ecosystem_type: str
+    submitted_by: int
+    submitter_name: str
+    measurement_date: date
+    biomass_tonnes: float
+    soil_carbon_tonnes: float
+    estimated_co2e_tonnes: float
+    water_salinity_ppt: float | None
+    notes: str | None
+    evidence_filename: str | None
+    evidence_size_bytes: int | None
+    evidence_sha256: str
+    record_hash: str | None
+    record_status: str
+    blockchain_tx_hash: str | None
+    created_at: datetime
+
+
+class MRVIntegrityCheckResponse(BaseModel):
+    """Result of recomputing SHA-256 on the off-chain evidence file."""
+
+    mrv_record_id: int
+    evidence_filename: str
+    stored_sha256: str
+    computed_sha256: str
+    integrity_valid: bool
+    file_exists: bool
+    checked_at: datetime

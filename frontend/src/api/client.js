@@ -15,9 +15,9 @@ export function setStoredToken(token) {
   }
 }
 
-async function apiRequest(path, { method = "GET", body, token } = {}) {
+async function apiRequest(path, { method = "GET", body, token, isFormData = false } = {}) {
   const headers = { Accept: "application/json" };
-  if (body !== undefined) {
+  if (body !== undefined && !isFormData) {
     headers["Content-Type"] = "application/json";
   }
   const authToken = token ?? getStoredToken();
@@ -28,7 +28,7 @@ async function apiRequest(path, { method = "GET", body, token } = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,
     headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
   });
 
   let payload = null;
@@ -144,6 +144,73 @@ export function deleteProject(projectId) {
   return apiRequest(`/api/projects/${projectId}`, {
     method: "DELETE",
   });
+}
+
+export function fetchMRVRecords({ project_id = "", status = "", search = "" } = {}) {
+  const params = new URLSearchParams();
+  if (project_id) params.set("project_id", String(project_id));
+  if (status) params.set("status", status);
+  if (search.trim()) params.set("search", search.trim());
+  const qs = params.toString();
+  return apiRequest(`/api/mrv${qs ? `?${qs}` : ""}`);
+}
+
+export function fetchMRVRecordById(recordId) {
+  return apiRequest(`/api/mrv/${recordId}`);
+}
+
+export function submitMRVRecord(formData) {
+  return apiRequest("/api/mrv", {
+    method: "POST",
+    body: formData,
+    isFormData: true,
+  });
+}
+
+export function updateMRVRecord(recordId, payload) {
+  return apiRequest(`/api/mrv/${recordId}`, {
+    method: "PUT",
+    body: payload,
+  });
+}
+
+export function deleteMRVRecord(recordId) {
+  return apiRequest(`/api/mrv/${recordId}`, {
+    method: "DELETE",
+  });
+}
+
+export function verifyMRVFileIntegrity(recordId) {
+  return apiRequest(`/api/mrv/${recordId}/verify-file`);
+}
+
+export async function downloadMRVEvidence(recordId, fallbackFilename = "evidence.bin") {
+  const authToken = getStoredToken();
+  const response = await fetch(`${API_BASE_URL}/api/mrv/${recordId}/evidence`, {
+    method: "GET",
+    headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+  });
+
+  if (!response.ok) {
+    let message = `Download failed (HTTP ${response.status})`;
+    try {
+      const err = await response.json();
+      if (typeof err?.detail === "string") message = err.detail;
+    } catch {
+      // Ignore JSON error parsing
+    }
+    throw new Error(message);
+  }
+
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = fallbackFilename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(objectUrl);
 }
 
 export { API_BASE_URL };

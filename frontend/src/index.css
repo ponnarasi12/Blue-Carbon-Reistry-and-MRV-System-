@@ -1165,6 +1165,18 @@ body {
   word-break: break-all;
 }
 
+.hash-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  background: var(--emerald-100);
+  color: var(--emerald-700);
+  font-size: 0.82rem;
+  word-break: break-all;
+}
+
 .modal-actions {
   display: flex;
   justify-content: flex-end;

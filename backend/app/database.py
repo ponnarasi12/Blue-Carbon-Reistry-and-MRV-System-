@@ -53,8 +53,22 @@ def check_database_connection() -> bool:
 def ensure_schema_updates() -> None:
     """Apply lightweight additive column migrations for existing SQLite databases."""
     inspector = inspect(engine)
-    if "projects" in inspector.get_table_names():
+    table_names = set(inspector.get_table_names())
+
+    if "projects" in table_names:
         columns = {col["name"] for col in inspector.get_columns("projects")}
         if "description" not in columns:
             with engine.begin() as connection:
                 connection.execute(text("ALTER TABLE projects ADD COLUMN description TEXT"))
+
+    if "mrv_records" in table_names:
+        mrv_columns = {col["name"] for col in inspector.get_columns("mrv_records")}
+        with engine.begin() as connection:
+            if "evidence_size_bytes" not in mrv_columns:
+                connection.execute(
+                    text("ALTER TABLE mrv_records ADD COLUMN evidence_size_bytes INTEGER")
+                )
+            if "record_hash" not in mrv_columns:
+                connection.execute(
+                    text("ALTER TABLE mrv_records ADD COLUMN record_hash VARCHAR(66)")
+                )

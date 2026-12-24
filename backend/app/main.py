@@ -15,7 +15,7 @@ from app.database import (
     ensure_schema_updates,
     get_db,
 )
-from app.routers import auth, projects
+from app.routers import auth, mrv, projects
 
 settings = get_settings()
 
@@ -48,6 +48,7 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(projects.router)
+app.include_router(mrv.router)
 
 
 @app.get("/")
