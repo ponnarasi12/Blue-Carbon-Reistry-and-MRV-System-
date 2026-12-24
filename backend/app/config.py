@@ -12,7 +12,10 @@ class Settings(BaseSettings):
     app_version: str = "0.2.0"
     environment: str = "development"
     database_url: str = "sqlite:///./blue_carbon_mrv.db"
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    cors_origins: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "http://localhost:5500,http://127.0.0.1:5500"
+    )
 
     jwt_secret_key: str
     jwt_algorithm: str = "HS256"
