@@ -72,6 +72,13 @@ class MRVStatus(str, PyEnum):
     REJECTED = "Rejected"
 
 
+class VerificationDecision(str, PyEnum):
+    """Allowed verifier decisions on an MRV monitoring record."""
+
+    APPROVED = "Approved"
+    REJECTED = "Rejected"
+
+
 class User(Base):
     """USER table storing registered accounts and their RBAC roles."""
 
@@ -177,6 +184,7 @@ class Verification(Base):
     )
     decision: Mapped[str] = mapped_column(String(24), nullable=False)
     remarks: Mapped[str] = mapped_column(Text, nullable=False)
+    record_hash: Mapped[str | None] = mapped_column(String(66), nullable=True)
     verified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
     blockchain_tx_hash: Mapped[str | None] = mapped_column(String(66), nullable=True)
 

@@ -72,3 +72,11 @@ def ensure_schema_updates() -> None:
                 connection.execute(
                     text("ALTER TABLE mrv_records ADD COLUMN record_hash VARCHAR(66)")
                 )
+
+    if "verifications" in table_names:
+        ver_columns = {col["name"] for col in inspector.get_columns("verifications")}
+        if "record_hash" not in ver_columns:
+            with engine.begin() as connection:
+                connection.execute(
+                    text("ALTER TABLE verifications ADD COLUMN record_hash VARCHAR(66)")
+                )

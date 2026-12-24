@@ -135,7 +135,7 @@ function App() {
 
           <div className="stage-pill">
             <ShieldCheck size={16} />
-            <span>Stage 4: MRV Monitoring Ready</span>
+            <span>Stage 5: Verification Ready</span>
           </div>
         </div>
       </header>

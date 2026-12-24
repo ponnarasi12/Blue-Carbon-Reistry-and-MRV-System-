@@ -3,7 +3,12 @@
 from datetime import date, datetime
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-from app.models import EcosystemType, ProjectStatus, UserRole
+from app.models import (
+    EcosystemType,
+    ProjectStatus,
+    UserRole,
+    VerificationDecision,
+)
 
 
 class UserRegisterRequest(BaseModel):
@@ -245,3 +250,44 @@ class MRVIntegrityCheckResponse(BaseModel):
     integrity_valid: bool
     file_exists: bool
     checked_at: datetime
+
+
+class VerificationCreateRequest(BaseModel):
+    """Payload for a Verifier to approve or reject a pending MRV record."""
+
+    mrv_record_id: int = Field(..., ge=1)
+    decision: VerificationDecision
+    remarks: str = Field(..., min_length=5, max_length=2000)
+
+    @field_validator("remarks")
+    @classmethod
+    def clean_remarks(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 5:
+            raise ValueError("Verification remarks must be at least 5 characters.")
+        return cleaned
+
+
+class VerificationResponse(BaseModel):
+    """Verification audit record returned by the API."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    mrv_record_id: int
+    project_id: int
+    project_code: str
+    project_name: str
+    ecosystem_type: str
+    measurement_date: date
+    estimated_co2e_tonnes: float
+    evidence_filename: str | None
+    evidence_sha256: str
+    verifier_id: int
+    verifier_name: str
+    verifier_organization: str | None
+    decision: str
+    remarks: str
+    record_hash: str | None
+    verified_at: datetime
+    blockchain_tx_hash: str | None

@@ -3,6 +3,7 @@ import {
   Activity,
   AlertCircle,
   CheckCircle2,
+  ClipboardCheck,
   Database,
   FileCheck2,
   FileText,
@@ -24,6 +25,7 @@ import {
 } from "../api/client";
 import MRVPage from "./MRVPage";
 import ProjectsPage from "./ProjectsPage";
+import VerificationPage from "./VerificationPage";
 
 const ROLE_LABELS = {
   admin: "Admin",
@@ -154,6 +156,7 @@ function WorkspaceShell({ user, roles, healthState, onRefreshHealth, onLogout })
     { id: "overview", label: "Workspace Overview", icon: LayoutDashboard },
     { id: "projects", label: "Blue Carbon Projects", icon: Trees },
     { id: "mrv", label: "MRV Monitoring", icon: FileCheck2 },
+    { id: "verification", label: "Verification", icon: ClipboardCheck },
     { id: "rbac", label: isPrivileged ? "Users & RBAC" : "My Role & RBAC", icon: Users },
     ...(isPrivileged
       ? [{ id: "audit", label: "Audit Trail", icon: FileText }]
@@ -215,8 +218,8 @@ function WorkspaceShell({ user, roles, healthState, onRefreshHealth, onLogout })
           <ul>
             <li>Stage 2: Auth &amp; RBAC (Done)</li>
             <li>Stage 3: Project Registry (Done)</li>
-            <li>Stage 4: MRV &amp; File Hashes (Active)</li>
-            <li>Stage 5: Verifier Workflow</li>
+            <li>Stage 4: MRV &amp; File Hashes (Done)</li>
+            <li>Stage 5: Verifier Workflow (Active)</li>
             <li>Stage 6: Solidity &amp; Credits</li>
           </ul>
         </div>
@@ -243,7 +246,7 @@ function WorkspaceShell({ user, roles, healthState, onRefreshHealth, onLogout })
                 {navItems.find((i) => i.id === activeTab)?.label || "Workspace"}
               </h1>
               <p className="workspace-subheading">
-                Stage 4 Active • MRV Carbon Monitoring &amp; SHA-256 Evidence Hashing
+                Stage 5 Active • Independent Verification &amp; Audit History
               </p>
             </div>
           </div>
@@ -358,6 +361,8 @@ function WorkspaceShell({ user, roles, healthState, onRefreshHealth, onLogout })
           {activeTab === "projects" && <ProjectsPage user={user} />}
 
           {activeTab === "mrv" && <MRVPage user={user} />}
+
+          {activeTab === "verification" && <VerificationPage user={user} />}
 
           {activeTab === "rbac" && (
             <div className="content-stack">

@@ -213,4 +213,28 @@ export async function downloadMRVEvidence(recordId, fallbackFilename = "evidence
   URL.revokeObjectURL(objectUrl);
 }
 
+export function fetchPendingVerificationQueue() {
+  return apiRequest("/api/verifications/queue");
+}
+
+export function fetchVerifications({ decision = "", project_id = "", search = "" } = {}) {
+  const params = new URLSearchParams();
+  if (decision) params.set("decision", decision);
+  if (project_id) params.set("project_id", String(project_id));
+  if (search.trim()) params.set("search", search.trim());
+  const qs = params.toString();
+  return apiRequest(`/api/verifications${qs ? `?${qs}` : ""}`);
+}
+
+export function fetchVerificationById(verificationId) {
+  return apiRequest(`/api/verifications/${verificationId}`);
+}
+
+export function submitVerificationDecision(payload) {
+  return apiRequest("/api/verifications", {
+    method: "POST",
+    body: payload,
+  });
+}
+
 export { API_BASE_URL };
