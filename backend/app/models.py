@@ -79,6 +79,13 @@ class VerificationDecision(str, PyEnum):
     REJECTED = "Rejected"
 
 
+class CreditStatus(str, PyEnum):
+    """Lifecycle status values for carbon credit batches."""
+
+    ISSUED = "Issued"
+    RETIRED = "Retired"
+
+
 class User(Base):
     """USER table storing registered accounts and their RBAC roles."""
 
@@ -235,6 +242,27 @@ class CreditTransaction(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     credit: Mapped["Credit"] = relationship(back_populates="transactions")
+    from_user: Mapped["User | None"] = relationship(foreign_keys=[from_user_id])
+    to_user: Mapped["User | None"] = relationship(foreign_keys=[to_user_id])
+
+
+class BlockchainTransaction(Base):
+    """BLOCKCHAIN_TRANSACTION supporting table storing verified on-chain tx receipts."""
+
+    __tablename__ = "blockchain_transactions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    entity_type: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
+    entity_id: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    action: Mapped[str] = mapped_column(String(48), nullable=False)
+    contract_address: Mapped[str] = mapped_column(String(64), nullable=False)
+    tx_hash: Mapped[str] = mapped_column(String(66), unique=True, index=True, nullable=False)
+    block_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    chain_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    gas_used: Mapped[int] = mapped_column(Integer, nullable=False)
+    record_hash: Mapped[str | None] = mapped_column(String(66), nullable=True)
+    block_timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 
 
 class AuditLog(Base):

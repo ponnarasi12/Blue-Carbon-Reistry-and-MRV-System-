@@ -2,11 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import {
   Activity,
   AlertCircle,
+  Award,
   CheckCircle2,
   ClipboardCheck,
   Database,
   FileCheck2,
   FileText,
+  Layers,
   LayoutDashboard,
   Lock,
   LogOut,
@@ -23,6 +25,8 @@ import {
   fetchUsers,
   updateUserAdmin,
 } from "../api/client";
+import BlockchainPage from "./BlockchainPage";
+import CreditsPage from "./CreditsPage";
 import MRVPage from "./MRVPage";
 import ProjectsPage from "./ProjectsPage";
 import VerificationPage from "./VerificationPage";
@@ -157,6 +161,8 @@ function WorkspaceShell({ user, roles, healthState, onRefreshHealth, onLogout })
     { id: "projects", label: "Blue Carbon Projects", icon: Trees },
     { id: "mrv", label: "MRV Monitoring", icon: FileCheck2 },
     { id: "verification", label: "Verification", icon: ClipboardCheck },
+    { id: "blockchain", label: "Blockchain Registry", icon: Layers },
+    { id: "credits", label: "Carbon Credits", icon: Award },
     { id: "rbac", label: isPrivileged ? "Users & RBAC" : "My Role & RBAC", icon: Users },
     ...(isPrivileged
       ? [{ id: "audit", label: "Audit Trail", icon: FileText }]
@@ -216,11 +222,9 @@ function WorkspaceShell({ user, roles, healthState, onRefreshHealth, onLogout })
         <div className="sidebar-upcoming">
           <div className="upcoming-title">Build Progress</div>
           <ul>
-            <li>Stage 2: Auth &amp; RBAC (Done)</li>
-            <li>Stage 3: Project Registry (Done)</li>
-            <li>Stage 4: MRV &amp; File Hashes (Done)</li>
-            <li>Stage 5: Verifier Workflow (Active)</li>
-            <li>Stage 6: Solidity &amp; Credits</li>
+            <li>Stage 2–5: Auth, Projects, MRV, Verify</li>
+            <li>Stage 6: Solidity &amp; Credits (Active)</li>
+            <li>Stage 7: Analytics &amp; Deploy</li>
           </ul>
         </div>
 
@@ -246,7 +250,7 @@ function WorkspaceShell({ user, roles, healthState, onRefreshHealth, onLogout })
                 {navItems.find((i) => i.id === activeTab)?.label || "Workspace"}
               </h1>
               <p className="workspace-subheading">
-                Stage 5 Active • Independent Verification &amp; Audit History
+                Stage 6 Active • Hardhat Blockchain Registry &amp; Carbon Credits
               </p>
             </div>
           </div>
@@ -363,6 +367,10 @@ function WorkspaceShell({ user, roles, healthState, onRefreshHealth, onLogout })
           {activeTab === "mrv" && <MRVPage user={user} />}
 
           {activeTab === "verification" && <VerificationPage user={user} />}
+
+          {activeTab === "blockchain" && <BlockchainPage user={user} />}
+
+          {activeTab === "credits" && <CreditsPage user={user} />}
 
           {activeTab === "rbac" && (
             <div className="content-stack">

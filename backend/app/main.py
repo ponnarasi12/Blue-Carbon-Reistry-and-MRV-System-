@@ -15,7 +15,7 @@ from app.database import (
     ensure_schema_updates,
     get_db,
 )
-from app.routers import auth, mrv, projects, verifications
+from app.routers import auth, blockchain, credits, mrv, projects, verifications
 
 settings = get_settings()
 
@@ -50,6 +50,8 @@ app.include_router(auth.router)
 app.include_router(projects.router)
 app.include_router(mrv.router)
 app.include_router(verifications.router)
+app.include_router(blockchain.router)
+app.include_router(credits.router)
 
 
 @app.get("/")

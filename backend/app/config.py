@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 120
     upload_dir: str = "uploads"
     max_upload_size_mb: int = 10
+    blockchain_rpc_url: str = "http://127.0.0.1:8545"
+    blockchain_contract_address: str = ""
+    blockchain_operator_private_key: str = ""
 
     model_config = SettingsConfigDict(
         env_file=".env",

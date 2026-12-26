@@ -237,4 +237,76 @@ export function submitVerificationDecision(payload) {
   });
 }
 
+export function fetchBlockchainStatus() {
+  return apiRequest("/api/blockchain/status");
+}
+
+export function fetchBlockchainTransactions(entityType = "", limit = 50) {
+  const params = new URLSearchParams();
+  if (entityType) params.set("entity_type", entityType);
+  params.set("limit", String(limit));
+  return apiRequest(`/api/blockchain/transactions?${params.toString()}`);
+}
+
+export function anchorProjectOnChain(projectId) {
+  return apiRequest(`/api/blockchain/projects/${projectId}/anchor`, {
+    method: "POST",
+  });
+}
+
+export function verifyProjectOnChain(projectId) {
+  return apiRequest(`/api/blockchain/projects/${projectId}/verify`);
+}
+
+export function anchorVerificationOnChain(verificationId) {
+  return apiRequest(`/api/blockchain/verifications/${verificationId}/anchor`, {
+    method: "POST",
+  });
+}
+
+export function verifyMRVOnChain(mrvId) {
+  return apiRequest(`/api/blockchain/mrv/${mrvId}/verify`);
+}
+
+export function fetchCreditHolders() {
+  return apiRequest("/api/credits/holders");
+}
+
+export function fetchEligibleMRVForCredits() {
+  return apiRequest("/api/credits/eligible-mrv");
+}
+
+export function fetchCredits({ status = "", project_id = "" } = {}) {
+  const params = new URLSearchParams();
+  if (status) params.set("status", status);
+  if (project_id) params.set("project_id", String(project_id));
+  const qs = params.toString();
+  return apiRequest(`/api/credits${qs ? `?${qs}` : ""}`);
+}
+
+export function fetchCreditTransactions(creditId) {
+  return apiRequest(`/api/credits/${creditId}/transactions`);
+}
+
+export function issueCarbonCredit(payload) {
+  return apiRequest("/api/credits/issue", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function transferCarbonCredit(creditId, payload) {
+  return apiRequest(`/api/credits/${creditId}/transfer`, {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function retireCarbonCredit(creditId, payload) {
+  return apiRequest(`/api/credits/${creditId}/retire`, {
+    method: "POST",
+    body: payload,
+  });
+}
+
 export { API_BASE_URL };

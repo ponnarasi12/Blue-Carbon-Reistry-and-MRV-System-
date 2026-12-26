@@ -291,3 +291,130 @@ class VerificationResponse(BaseModel):
     record_hash: str | None
     verified_at: datetime
     blockchain_tx_hash: str | None
+
+
+class BlockchainStatusResponse(BaseModel):
+    """Live Hardhat/Ethereum node & BlueCarbonRegistry contract status."""
+
+    connected: bool
+    rpc_url: str
+    chain_id: int | None
+    block_number: int | None
+    contract_address: str | None
+    contract_deployed: bool
+    total_anchored_projects: int
+    total_anchored_verifications: int
+    total_issued_credits: int
+    error: str | None = None
+
+
+class BlockchainTransactionResponse(BaseModel):
+    """Persisted receipt of a verified on-chain smart contract transaction."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    entity_type: str
+    entity_id: int
+    action: str
+    contract_address: str
+    tx_hash: str
+    block_number: int
+    chain_id: int
+    gas_used: int
+    record_hash: str | None
+    block_timestamp: datetime
+    created_at: datetime
+
+
+class OnChainIntegrityResponse(BaseModel):
+    """Comparison of SQLite record hash against live BlueCarbonRegistry state."""
+
+    entity_type: str
+    entity_id: int
+    anchored_on_chain: bool
+    sqlite_hash: str | None
+    on_chain_hash: str | None
+    matches: bool
+    on_chain_status: str | None
+    checked_at: datetime
+
+
+class CreditHolderOption(BaseModel):
+    """Eligible account to receive a carbon credit transfer."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    full_name: str
+    email: str
+    role: str
+    organization: str | None
+
+
+class CreditIssueRequest(BaseModel):
+    """Payload to issue carbon credits for a Verified MRV record."""
+
+    mrv_record_id: int = Field(..., ge=1)
+    notes: str | None = Field(default=None, max_length=1000)
+
+
+class CreditTransferRequest(BaseModel):
+    """Payload to transfer an Issued credit batch to another registered holder."""
+
+    to_user_id: int = Field(..., ge=1)
+    notes: str | None = Field(default=None, max_length=1000)
+
+
+class CreditRetireRequest(BaseModel):
+    """Payload to permanently retire an Issued credit batch."""
+
+    reason: str = Field(..., min_length=5, max_length=1000)
+
+    @field_validator("reason")
+    @classmethod
+    def clean_reason(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 5:
+            raise ValueError("Retirement reason must be at least 5 characters.")
+        return cleaned
+
+
+class CreditTransactionResponse(BaseModel):
+    """Immutable credit lifecycle event (ISSUE, TRANSFER, RETIRE)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    credit_id: int
+    action: str
+    from_user_id: int | None
+    from_user_name: str | None
+    to_user_id: int | None
+    to_user_name: str | None
+    quantity_tco2e: float
+    notes: str | None
+    blockchain_tx_hash: str | None
+    created_at: datetime
+
+
+class CreditResponse(BaseModel):
+    """Carbon credit batch returned by the API."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    serial_number: str
+    project_id: int
+    project_code: str
+    project_name: str
+    ecosystem_type: str
+    mrv_record_id: int
+    owner_id: int
+    owner_name: str
+    owner_organization: str | None
+    quantity_tco2e: float
+    status: str
+    issued_at: datetime
+    retired_at: datetime | None
+    blockchain_tx_hash: str | None

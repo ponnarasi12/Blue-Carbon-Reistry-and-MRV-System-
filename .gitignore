@@ -37,6 +37,7 @@ pnpm-debug.log*
 # Hardhat / Solidity build artifacts
 blockchain/cache/
 blockchain/artifacts/
+blockchain/deployments/
 blockchain/typechain-types/
 coverage/
 coverage.json
